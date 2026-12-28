@@ -12,6 +12,7 @@
  * - `glow`     how much of its light spills out
  * - `dull`     that slime has no spots of wet shine on it
  * - `also`     something else now and then, with how often
+ * - `off`      that it only leaves one if a player turns it on
  */
 export const TRAILS = {
   vecna: { kind: "powder", colours: ["8c1040", "ff5080"], size: 1.5, every: 0.36, life: 5, strong: 0.7, spread: 0.25, grow: 0.8, glow: 0.3 },
