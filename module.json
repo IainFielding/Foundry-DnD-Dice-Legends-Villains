@@ -1,0 +1,48 @@
+{
+  "id": "sogrom-dnd-dice-legends-villains",
+  "title": "Sogrom's D&D Dice - Legends & Villains",
+  "description": "24 animated dice sets for famous heroes and villains from fifty years of D&D, for Dice So Nice. For personal use only.",
+  "version": "4.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "authors": [
+    {
+      "name": "Iain Fielding",
+      "url": "https://iainfielding.com",
+      "discord": "Sogrom"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "dice-so-nice",
+        "type": "module",
+        "compatibility": {
+          "minimum": "7.0.0",
+          "verified": "7.0.1"
+        }
+      }
+    ]
+  },
+  "url": "https://github.com/IainFielding/Foundry-DnD-Dice-Legends-Villains",
+  "license": "LICENSE",
+  "media": [
+    {
+      "type": "setup",
+      "url": "modules/sogrom-dnd-dice-legends-villains/assets/cover.webp",
+      "loop": false
+    }
+  ]
+}
