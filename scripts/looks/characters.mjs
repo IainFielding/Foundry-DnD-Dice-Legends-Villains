@@ -165,7 +165,7 @@ export const CHARACTERS = {
     paint = mix(paint, #dce4ff, flake * step(0.4, which.x) * (1.0 - plume));
     shine = #6848c0 * plume * sheen * 0.20;`,
   ladyofpain: /* glsl */`
-    // The Lady of Pain: her still, masklike face in its mantle of blades. She never moves, but the blades' shadows do
+    // The Lady of Pain: her still, masklike face in its mantle of bronze blades, green with verdigris. She never moves, but the blades' shadows do
     // Coins only have the blades
     vec2 f = q;
     float face = step(dndReach, 80.0);
@@ -184,8 +184,11 @@ export const CHARACTERS = {
       float soft = 0.012 + (shadow * 0.06);
       float blade = smoothstep(wide + soft, wide - soft, abs(off)) * step(r, tall);
       float glint = pow(0.5 + (0.5 * sin((r * 3.2) - (time * 0.9) + (which * 1.7))), 12.0);
-      vec3 steel = off * (at.x < 0.0 ? -1.0 : 1.0) > 0.0 ? #58626c : #c8d0d4;
-      steel = mix(steel * mix(0.92, 0.26, back), #ffffff, glint * mix(0.55, 0.12, back));
+      vec3 steel = off * (at.x < 0.0 ? -1.0 : 1.0) > 0.0 ? #64481c : #bc9450;
+      // It gathers from the hub outwards, and leaves the points bare
+      float green = smoothstep(0.42, 0.60, dndCloud(vec3(at * 4.0, which * 5.0)).x + 0.26 - (up * 0.62));
+      steel = mix(steel, off * (at.x < 0.0 ? -1.0 : 1.0) > 0.0 ? #245c50 : #64a890, green);
+      steel = mix(steel * mix(0.95, 0.30, back), #fff0d0, glint * mix(0.55, 0.12, back));
       steel = mix(steel, #100c14, smoothstep(wide - 0.040, wide - 0.012, abs(off)) * 0.85);
       paint = mix(paint, shadow > 0.5 ? #060408 : steel, blade * mix(1.0, 0.8, shadow));
     }
@@ -203,9 +206,9 @@ export const CHARACTERS = {
     mask = mix(mask, #1c1014, smoothstep(0.050, 0.026, abs(brow)) * smoothstep(0.25, 0.19, abs(eye.x)));
     mask = mix(mask, #1c1014, smoothstep(0.046, 0.022, abs(eye.y + 0.03 - (bend * 2.4))) * inside);
     mask *= mix(1.0, 0.55, smoothstep(0.035, 0.0, abs(abs(f.x) - 0.075)) * smoothstep(1.0, 0.85, f.y));
-    // The steel band that the blades rise from
+    // The bronze band that the blades rise from
     float band = f.y - 1.13 + (f.x * f.x * 0.35);
-    mask = mix(mask, mix(#48525c, #b8c4cc, smoothstep(0.02, 0.14, band)), smoothstep(-0.01, 0.01, band));
+    mask = mix(mask, mix(#1c6c60, #a8a068, smoothstep(0.02, 0.14, band)), smoothstep(-0.01, 0.01, band));
     mask = mix(mask, #100c14, smoothstep(0.026, 0.010, abs(band)));
     paint = mix(paint, #0c080c, smoothstep(1.12, 1.03, egg) * face);
     paint = mix(paint, mask, smoothstep(1.01, 0.98, egg) * face);`,
