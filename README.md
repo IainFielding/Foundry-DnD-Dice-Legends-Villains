@@ -60,7 +60,7 @@ Heroes, archmages and powers from fifty years of the game.
     </td>
     <td align="center" valign="top" width="200">
       <img src="docs/moving/ladyofpain.webp" width="190" alt="The Lady of Pain d20"><br>
-      <b>The Lady of Pain</b><br>A still mask in a mantle of blades
+      <b>The Lady of Pain</b><br>A still mask in a mantle of bronze blades
     </td>
     <td align="center" valign="top" width="200">
       <img src="docs/moving/babayaga.webp" width="190" alt="Baba Yaga d20"><br>
