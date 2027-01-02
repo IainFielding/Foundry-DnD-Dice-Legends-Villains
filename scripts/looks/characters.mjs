@@ -3,7 +3,7 @@ export const CHARACTERS = {
   /* ---- Legends ---- */
   mordenkainen: /* glsl */`
     // The Balance he keeps: the blue of his cloak and the plum of its lining turn round each other, always in equal parts, and
-    // the Circle of Eight goes round between them
+    // the Circle of Eight goes round the die itself: see ORBITS
     float r = length(q), a = atan(q.y, q.x);
     vec3 air = dndCloud(vec3(spot / 24.0, (time * 0.07) + (side.x * 9.0)));
     float turn = a + (r * 1.1) - (time * 0.16) - (side.y * 6.2832);
@@ -18,15 +18,10 @@ export const CHARACTERS = {
     paint = mix(paint, #c89a48, sewn * 0.45 * smoothstep(0.90, 1.05, r));
     float gold = dndLine(seam, 0.75);
     paint = mix(paint, mix(#c08830, #ffe09c, air.z), gold);
-    // Eight lights on their ring, four to a side
+    // The ring their lights went round
     float ring = (r - 0.84) * dndReach;
     paint = mix(paint, #d8a850, dndLine(ring, 0.30) * 0.8);
-    float place = (a + (time * 0.10)) * 8.0 / 6.2832;
-    vec2 at = vec2((fract(place) - 0.5) * 6.2832 / 8.0 * r * dndReach, ring);
-    float orb = length(at) / (dndReach * 0.085), light = smoothstep(1.10, 0.90, orb), halo = exp(-orb * 1.1);
-    paint = mix(paint, #100818, smoothstep(1.55, 1.25, orb));
-    paint = mix(paint, mix(#f0b850, #fffbe8, smoothstep(0.9, 0.1, orb)), light);
-    shine = (#ffc868 * ((light * 0.35) + (halo * 0.10))) + (#ffc060 * gold * 0.08);`,
+    shine = #ffc060 * gold * 0.08;`,
   bigby: /* glsl */`
     // Bigby's Hand, of see-through force: one on each side, that clenches and lets go
     vec3 air = dndCloud((dndDeep(20.0) / 34.0) + (vec3(0.3, 0.2, -0.3) * time * 0.12));
@@ -529,9 +524,15 @@ export const CHARACTERS = {
     rim = #38d868;
     glow = #28e060 * ((lit * 0.5) + (halo * 0.06));`,
   xanathar: /* glsl */`
-    // Sylgar, the beholder crime lord's goldfish. Nothing must ever happen to Sylgar
+    // Sylgar, the beholder crime lord's goldfish. Nothing must ever happen to Sylgar. Click the die and he bolts right round it. On its
+    // highest number sunlight floods his bowl, and on its lowest he's floating belly up
+    float alive = time - (max(dndSince - 0.9, 0.0) * max(-dndMood, 0.0)), dart = exp(-dndPoke * 1.9);
     float light = dndCloud(vec3((spot + vec2(time * 1.5, 0.0)) / vec2(9.0, 40.0), (time * 0.2) + (side.x * 9.0))).x;
     paint = mix(#0e4c9c, #48c0e8, smoothstep(0.25, 0.80, light) * 0.7 + clamp(spot.y / 120.0, -0.2, 0.3));
+    // The water goes cloudy, or the sun gets in
+    paint = mix(paint, mix(#26402c, #58683c, light), dndWorst * 0.85);
+    float beam = pow(0.5 + (0.5 * sin((spot.x * 0.16) + (spot.y * 0.07) + (sin(time * 0.5) * 1.5))), 3.0);
+    paint = mix(paint, #c8f8ff, dndBest * beam * 0.75);
     float weed = 0.0;
     for ( int i = 0; i < 4; i++ ) {
       float n = float(i);
@@ -543,20 +544,23 @@ export const CHARACTERS = {
     // There's only one of him. He swims round the top of the die, over its edges, with his back to the outside
     vec3 eye = normalize(dndEye), ahead = normalize(cross(eye, vec3(0.31, 0.52, 0.79)));
     vec2 seen = vec2(dot(dndSpot, ahead), dot(dndSpot, cross(eye, ahead)));
-    float swim = -time * 0.45, wide_ = max(45.0, dndReach * 0.86) + (sin(time * 0.9) * 2.0);
+    float swim = (-alive * 0.45) - (6.28318 * (1.0 - dart)), wide_ = max(45.0, dndReach * 0.86) + (sin(time * 0.9) * 2.0);
     vec2 out_ = vec2(cos(swim), sin(swim));
-    dndUnit = 18.0;
+    dndUnit = 25.0 + (3.0 * dndWorst);
     vec2 at = vec2(dot(seen, vec2(out_.y, -out_.x)), dot(seen, out_) - wide_) / dndUnit;
+    // Belly up
+    at.y *= 1.0 - (2.0 * smoothstep(0.35, 0.65, dndWorst));
     // He bends to the way he's going, and his tail wags
     at.y += at.x * at.x * 0.16;
-    at.y += sin((at.x * 3.0) + (time * 7.0)) * 0.09 * smoothstep(0.5, -1.0, at.x);
+    at.y += sin((at.x * 3.0) + (alive * 7.0) + (dart * 30.0)) * (0.09 + (0.07 * dart)) * smoothstep(0.5, -1.0, at.x);
     float fish = dndIcon(@clownfish, dndTurn(at, 0.45)) * step(0.0, dot(dndSpot, eye));
-    paint = mix(paint, mix(#ff6a08, #ffc030, 0.5 + (at.y * 0.8)), fish);
+    paint = mix(paint, mix(mix(#ff6a08, #ffc030, 0.5 + (at.y * 0.8)), #ffd8b0, dndWorst * 0.45), fish);
     vec3 own;
     float bubble = dndSpeck((dndDeep(5.0) - (dndUp * time * 7.0)) / 14.0, own), wide = 0.09 + (own.x * 0.10);
     float skin = smoothstep(0.035, 0.0, abs(bubble - wide)) * step(0.4, own.y);
     paint = mix(paint, #e8ffff, skin * 0.9 * (1.0 - fish));
-    shine = (#40b0e0 * smoothstep(0.6, 0.9, light) * 0.12) + (#ff8010 * fish * 0.10);`,
+    shine = ((#40b0e0 * smoothstep(0.6, 0.9, light) * 0.12) + (#ff8010 * fish * (0.10 + (0.25 * dndBest)))) * (1.0 - dndWorst);
+    shine += #a0f0ff * beam * dndBest * 0.25;`,
   zariel: /* glsl */`
     // Archduchess of Avernus: chains dragged across the glow of the first of the Nine Hells
     vec3 bend = dndCloud(vec3(spot / 26.0, (time * 0.14) + (side.x * 9.0)));
